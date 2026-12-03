@@ -179,6 +179,64 @@ raw tape for launch diagnosis.
   change; the `lint` workflow gates on both. `main` takes changes only
   through pull requests that pass the required checks.
 
+## Pull requests and the changelog
+
+- A change adds a fragment under `changelog.d/`, as CONTRIBUTING.md
+  says, and names its issue. A change to tests, fixtures or test data
+  alone needs no entry. If no one can notice a change, label the pull
+  request `no-changelog` instead.
+- Write the title, the body and every commit message as the maintainer:
+  first person, short sentences, everyday words. No em or en dash, no
+  co-author or generated-by line, and no tool or model name. The squash
+  merge takes the title and the commit messages, so they land on `main`.
+- Put `Fixes #n` in the body for each issue the change closes. Record
+  each choice you made yourself under "Decisions" in the body, with the
+  reason.
+- Before you push, run `python tools/argus_pr.py`. Add
+  `--title "..." --body-file pr.md` to check the pull request text too.
+  The `pull requests` workflow runs the same two checks, `changelog entry`
+  and `pull request text`, on every pull request, and again when its text
+  or labels change.
+
+## Issues and labels
+
+An issue closes in one of two ways only:
+
+1. `Fixes #n` in a pull request closes it when the pull request merges.
+2. The owner adds `close-ok` to an issue that carries a close proposal.
+   Triage then closes it.
+
+Never close or reopen an issue on your own judgement, even when it looks
+done, duplicated or obsolete. Comment the reason and a draft close
+comment, starting with "Close proposal.", and leave the issue open.
+
+| Label | Meaning |
+|-------|---------|
+| `keep-open` | The owner decided that the issue stays open. Never propose a close. The `keep open` workflow reopens it if it is closed; the owner removes the label first. |
+| `close-ok` | The owner approved the close proposal on the issue. |
+| `needs-owner` | Waits on a decision that only the owner can make. |
+| `agent-ready` | Triaged, and clear enough to build without questions. |
+| `no-changelog` | On a pull request: no one can notice the change. |
+
+## Working without a person watching
+
+- Several agents work in this repository at once. Work on a branch in a
+  worktree of your own. Never commit on `main`, never switch the branch
+  of a checkout you share, and check the branch in the same command as
+  `git commit`.
+- Do not stop to ask about something you can decide. Take the choice
+  that is easiest to undo, do it, and record it with the reason under
+  "Decisions" in the pull request body.
+- Only the owner decides these: installing a gameplay binary
+  (`game/argus/progs.dat`, `engine/argus/progs.dat` or the installed lab
+  copy), an unattended match shift, a release tag, taking up a parked
+  plan, a repository setting, spend, a close and a deletion. Put the
+  decision on the issue as one question with your recommendation, add
+  `needs-owner`, and go on with other work. A pull request that waits on
+  such a decision carries `needs-owner` and has auto-merge off.
+- Before you finish, leave no uncommitted work, no stray worktree and no
+  unpushed commits.
+
 ## Human wizard
 
 ```

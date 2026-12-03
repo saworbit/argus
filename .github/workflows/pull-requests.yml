@@ -1,0 +1,91 @@
+name: pull requests
+
+# The rules in AGENTS.md that only a pull request can show: a changelog
+# entry for a change, and a title, body and commit messages written as the
+# maintainer. Both run again when the title, body or labels change, so an
+# edit or the no-changelog label clears a failure without a push. This
+# uses pull_request, not pull_request_target, so the token stays read-only.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    name: changelog entry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the changed-file list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # one compare call, as in fast.yml: a full fetch of this
+          # repository costs more than the whole job
+          gh api --paginate "repos/$REPO/compare/$BASE_SHA...$HEAD_SHA" \
+            --jq '.files[] | if .status == "renamed" then "\(.status)\t\(.previous_filename)\t\(.filename)" else "\(.status)\t\(.filename)" end' \
+            > "$RUNNER_TEMP/changed.txt"
+          # a pull request always changes a file, so an empty list means
+          # the call gave us nothing, and the check would pass unchecked
+          if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
+            echo "::error::the compare API returned no changed files for this pull request"
+            exit 1
+          fi
+          wc -l < "$RUNNER_TEMP/changed.txt"
+
+      - name: Check for a changelog entry
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          python3 tools/argus_pr.py --check changelog \
+            --changed-files "$RUNNER_TEMP/changed.txt" \
+            --head-ref "$HEAD_REF" --labels "$PR_LABELS"
+
+  text:
+    name: pull request text
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the body and the commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          gh api --paginate "repos/$REPO/compare/$BASE_SHA...$HEAD_SHA" \
+            --jq '.commits[] | "\(.sha[0:7])\u001f\(.commit.message)\u001e"' \
+            > "$RUNNER_TEMP/commits.txt"
+          if [ ! -s "$RUNNER_TEMP/commits.txt" ]; then
+            echo "::error::the compare API returned no commits for this pull request"
+            exit 1
+          fi
+
+      - name: Check the pull request text
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 tools/argus_pr.py --check text \
+            --commits-file "$RUNNER_TEMP/commits.txt" --head-ref "$HEAD_REF" \
+            --title "$PR_TITLE" --body-file "$RUNNER_TEMP/body.md"

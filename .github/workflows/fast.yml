@@ -124,6 +124,7 @@ jobs:
           python3 tools/test_argus_bsp.py
           python3 -O tools/test_argus_bsp.py
           python3 tools/test_ci_validation.py
+          python3 tools/test_argus_pr.py
 
       - name: Run Python tape parity tests
         run: python3 tools/test_argus_tape.py
