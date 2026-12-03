@@ -263,8 +263,10 @@ without writing to the source or to the frozen inputs.
 | `python critical lint` | [lint](.github/workflows/lint.yml) | Ruff's syntax-error rules and the full pyflakes set over `tools/` |
 | `shell lint` | [lint](.github/workflows/lint.yml) | ShellCheck over tracked shell scripts |
 | `dependency review` | [dependencies](.github/workflows/dependencies.yml) | new dependencies with moderate or worse advisories |
+| `changelog entry` | [pull requests](.github/workflows/pull-requests.yml) | `argus_pr.py`: a change outside the tests adds a `changelog.d/` fragment or edits `CHANGELOG.md`, unless the pull request is labelled `no-changelog` |
+| `pull request text` | [pull requests](.github/workflows/pull-requests.yml) | `argus_pr.py`: the title, body and commit messages have no en or em dash, co-author or generated-by line, or tool or model name |
 
-These also run, without blocking a merge: the QuakeC compile, private fixture compiles and the LibreQuake botmatch smoke ([compile](.github/workflows/compile.yml), when sources change), CodeQL ([codeql](.github/workflows/codeql.yml)), `cargo deny` ([dependencies](.github/workflows/dependencies.yml)), strict Clippy on Windows ([windows](.github/workflows/windows.yml), when the lab changes), path labels ([labeler](.github/workflows/labeler.yml)), and the `changelog entry` and `pull request text` checks of `tools/argus_pr.py` ([pull requests](.github/workflows/pull-requests.yml)), which run again when the title, body or labels change.
+These also run, without blocking a merge: the QuakeC compile, private fixture compiles and the LibreQuake botmatch smoke ([compile](.github/workflows/compile.yml), when sources change), CodeQL ([codeql](.github/workflows/codeql.yml)), `cargo deny` ([dependencies](.github/workflows/dependencies.yml)), strict Clippy on Windows ([windows](.github/workflows/windows.yml), when the lab changes) and path labels ([labeler](.github/workflows/labeler.yml)). The two `pull requests` checks run again when the title, body or labels change, so an edit or the `no-changelog` label clears a failure without a push.
 
 The [keep open](.github/workflows/keep-open.yml) workflow reopens an issue that is closed while it has the `keep-open` label. [AGENTS.md](AGENTS.md#issues-and-labels) says how an issue closes and what each label means.
 
