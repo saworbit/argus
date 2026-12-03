@@ -1,0 +1,30 @@
+name: keep open
+
+# The keep-open label records an owner decision that an issue stays open.
+# A close of a labelled issue, by hand or by a merged "Fixes #n", is put
+# back. To close such an issue, remove the label first.
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: keep-open-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  reopen:
+    name: reopen keep-open issue
+    if: contains(github.event.issue.labels.*.name, 'keep-open')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # reopen the issue that triggered this run; nothing else
+    steps:
+      - name: Reopen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue reopen "$ISSUE"
