@@ -21,7 +21,8 @@
 - [ ] **Lab tests**: `cargo test --manifest-path tools/argus_mcp/Cargo.toml --locked --tests` passes, as CI runs it.
 - [ ] **Invariants**: `python tools/argus_ci.py all` passes locally.
 - [ ] **Directed reach**: `python tools/argus_reach.py <map>` verified if navigation changed.
-- [ ] **Changelog**: A file in `changelog.d/` names its category and describes the observable result, if there is one.
+- [ ] **Changelog**: A file in `changelog.d/` names its category and describes the observable result, or the pull request is labelled `no-changelog`.
+- [ ] **Pull request text**: `python tools/argus_pr.py --title "..." --body-file pr.md` passes. `Fixes #n` names each issue this closes, and "Decisions" records each choice made without asking.
 - [ ] **Licensing**: QC code in `src/` complies with GPLv2; tooling in `tools/` complies with MIT.
 
 ## Verification
